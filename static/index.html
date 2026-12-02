@@ -1,1 +1,615 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Metrópoli Fighters | Tienda Oficial de Uniformes</title>
+  <style>
+    :root {
+      --naranja: #f86d1a;
+      --celeste: #28a4aa;
+      --azul: #134870;
+      --azul-oscuro: #0d3350;
+      --blanco: #ffffff;
+      --negro: #111315;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      margin: 0;
+      background-color: var(--azul);
+      color: var(--blanco);
+      display: grid;
+      grid-template-columns: 260px 1fr 340px;
+      min-height: 100vh;
+    }
+    /* Sidebar izquierda igual al POS */
+    .sidebar {
+      background-color: var(--naranja);
+      background-image: radial-gradient(rgba(255,255,255,0.12) 2px, transparent 2px);
+      background-size: 22px 22px;
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 4px 0 18px rgba(0,0,0,0.25);
+    }
+    .logo-box {
+      text-align: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.25);
+    }
+    .logo-box img { max-width: 170px; height: auto; }
+    .nav-btn {
+      background: rgba(0,0,0,0.18);
+      border: 2px solid transparent;
+      color: var(--blanco);
+      padding: 13px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .nav-btn.active, .nav-btn:hover {
+      background: var(--azul);
+      border-color: var(--celeste);
+    }
+    .info-box {
+      margin-top: auto;
+      background: rgba(19,72,112,0.85);
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      line-height: 1.4;
+    }
 
+    /* Zona central */
+    .main {
+      padding: 24px 28px;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .card {
+      background: var(--azul-oscuro);
+      border: 1px solid rgba(40,164,170,0.35);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    h2, h3 { margin-top: 0; }
+
+    /* Display del Uniforme */
+    .display-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: #092438;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--celeste);
+    }
+    .display-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .overlay-nombre, .overlay-numero {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      text-align: center;
+      pointer-events: none;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.65);
+      white-space: nowrap;
+    }
+    .toggle-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .pill {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--celeste);
+      background: transparent;
+      color: var(--blanco);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--naranja);
+      border-color: var(--naranja);
+    }
+
+    /* Formulario y grid FIBA */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .full { grid-column: 1 / -1; }
+    label { display: block; font-size: 0.85rem; margin-bottom: 5px; color: #cde6f5; font-weight: 600; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--celeste);
+      background: var(--azul);
+      color: var(--blanco);
+      font-size: 0.95rem;
+    }
+    .fiba-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 5px;
+      max-height: 210px;
+      overflow-y: auto;
+      padding: 8px;
+      background: #092438;
+      border-radius: 8px;
+    }
+    .num-btn {
+      padding: 7px 0;
+      border-radius: 6px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      background: var(--naranja);
+      color: var(--blanco);
+    }
+    .num-btn.blocked {
+      background: var(--negro);
+      color: #666;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+    .num-btn.owned {
+      background: var(--celeste);
+      color: var(--negro);
+    }
+    .num-btn.selected {
+      outline: 3px solid var(--blanco);
+      transform: scale(1.06);
+    }
+    .btn-cta {
+      width: 100%;
+      padding: 14px;
+      background: var(--naranja);
+      color: var(--blanco);
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 14px;
+    }
+    .btn-cta:hover { filter: brightness(1.08); }
+
+    /* Carrito derecha */
+    .cart {
+      background: var(--azul-oscuro);
+      border-left: 2px solid var(--celeste);
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .cart-item {
+      background: var(--azul);
+      border-left: 4px solid var(--naranja);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      position: relative;
+    }
+    .remove-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: none;
+      border: none;
+      color: #ff8a8a;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    @media (max-width: 1100px) {
+      body { grid-template-columns: 1fr; }
+      .main { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA LATERAL -->
+  <aside class="sidebar">
+    <div class="logo-box">
+      <img src="/static/logo.png" alt="Metrópoli Fighters" onerror="this.style.display='none'" />
+      <h3 style="margin:8px 0 0;">METRÓPOLI FIGHTERS</h3>
+      <small>Basketball Academy</small>
+    </div>
+
+    <button class="nav-btn active" id="tab-jugador" onclick="setModo('jugador')">🏀 Uniformes Jugador(a)</button>
+    <button class="nav-btn" id="tab-padres" onclick="setModo('padres')">👕 Camiseta Padres / Fans</button>
+
+    <div class="info-box">
+      <strong>📍 Entrega en Academia:</strong><br/>
+      Todos los uniformes se entregan directamente en los entrenamientos de la academia.<br/><br/>
+      <strong>🔢 Reglas FIBA:</strong><br/>
+      • Mismo dorsal para Casa y Visita.<br/>
+      • Femenino: único en toda la rama.<br/>
+      • Masculino: único en categoría + 3 superiores.<br/>
+      • U8, U10 y U12: único entre niños y niñas.
+    </div>
+  </aside>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="main">
+    <!-- DISPLAY INTERACTIVO -->
+    <section class="card">
+      <div class="toggle-row" id="equipacion-row">
+        <button class="pill active" id="btn-casa" onclick="setEquipacion('Casa')">Casa (Blanco)</button>
+        <button class="pill" id="btn-visita" onclick="setEquipacion('Visita')">Visita (Azul)</button>
+      </div>
+      <div class="toggle-row">
+        <button class="pill active" id="btn-espalda" onclick="setVista('espalda')">Vista Espalda</button>
+        <button class="pill" id="btn-frente" onclick="setVista('frente')">Vista Frente</button>
+      </div>
+
+      <div class="display-stage" id="stage">
+        <img id="uniforme-img" src="/static/uniformes/casa_espalda.png" alt="Vista previa uniforme" onerror="usarFallbackSVG()" />
+        <div id="fallback-svg" style="display:none; width:100%; height:100%;"></div>
+        <div class="overlay-nombre" id="preview-nombre">APELLIDO</div>
+        <div class="overlay-numero" id="preview-numero">00</div>
+      </div>
+      <p style="text-align:center; font-size:0.82rem; color:#cde6f5; margin-bottom:0;">
+        Vista previa en vivo de tu personalización
+      </p>
+    </section>
+
+    <!-- CONFIGURADOR -->
+    <section class="card">
+      <h2 id="titulo-config">Configurar Uniforme de Jugador(a)</h2>
+
+      <div class="form-grid" id="campos-jugador">
+        <div>
+          <label>Rama</label>
+          <select id="rama" onchange="cargarNumeros()">
+            <option value="Masculino">Masculino</option>
+            <option value="Femenino">Femenino</option>
+          </select>
+        </div>
+        <div>
+          <label>Categoría (por año nacimiento)</label>
+          <select id="categoria" onchange="cargarNumeros()"></select>
+        </div>
+        <div class="full">
+          <label>Nombre completo del Jugador(a)</label>
+          <input type="text" id="jugador_nombre" placeholder="Ej. Mateo Rojas" oninput="cargarNumeros()" />
+        </div>
+        <div>
+          <label>Prenda a comprar</label>
+          <select id="prenda" onchange="actualizarTallas()">
+            <option value="Uniforme completo">Uniforme completo (Camiseta + Short)</option>
+            <option value="Solo camiseta">Solo camiseta</option>
+            <option value="Solo short">Solo short</option>
+          </select>
+        </div>
+        <div id="box-talla-camiseta">
+          <label>Talla Camiseta</label>
+          <select id="talla_camiseta">
+            <option>6 (Niño)</option><option>8 (Niño)</option><option>10 (Niño)</option>
+            <option>12 (Niño)</option><option>14 (Niño)</option><option>XS</option>
+            <option selected>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option>
+          </select>
+        </div>
+        <div id="box-talla-short">
+          <label>Talla Short</label>
+          <select id="talla_short">
+            <option>6 (Niño)</option><option>8 (Niño)</option><option>10 (Niño)</option>
+            <option>12 (Niño)</option><option>14 (Niño)</option><option>XS</option>
+            <option selected>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option>
+          </select>
+        </div>
+        <div class="full" id="box-dorsal-nombre">
+          <label>Nombre en la espalda de la camiseta</label>
+          <input type="text" id="dorsal_nombre" maxlength="16" placeholder="Ej. ROJAS" oninput="actualizarDisplay()" />
+        </div>
+        <div class="full" id="box-fiba">
+          <label>Selecciona Dorsal FIBA (Naranja: Disponible | Celeste: Tu dorsal | Negro: Ocupado)</label>
+          <div class="fiba-grid" id="fiba-grid"></div>
+        </div>
+      </div>
+
+      <!-- CONFIGURADOR PADRES -->
+      <div class="form-grid" id="campos-padres" style="display:none;">
+        <div>
+          <label>Talla Camiseta Padre/Madre</label>
+          <select id="padres_talla">
+            <option>XS</option><option>S</option><option selected>M</option>
+            <option>L</option><option>XL</option><option>XXL</option>
+          </select>
+        </div>
+        <div>
+          <label>Número(s) de tus hijos (sin restricción)</label>
+          <input type="text" id="padres_numeros" maxlength="14" placeholder="Ej. 7 / 14 / 23" oninput="actualizarDisplay()" />
+        </div>
+        <div class="full">
+          <label>Texto / Nombre en la espalda</label>
+          <input type="text" id="padres_nombre" maxlength="20" placeholder="Ej. FAMILIA ROJAS" oninput="actualizarDisplay()" />
+        </div>
+      </div>
+
+      <button class="btn-cta" onclick="agregarAlCarrito()">+ Agregar al Carrito</button>
+    </section>
+  </main>
+
+  <!-- CARRITO Y ENVÍO DE PEDIDO -->
+  <aside class="cart">
+    <h3>🛒 Carrito de Pedido</h3>
+    <div id="cart-list" style="flex:1; display:flex; flex-direction:column; gap:8px; overflow-y:auto;">
+      <p style="color:#9ec3db; font-size:0.9rem;">Tu carrito está vacío.</p>
+    </div>
+
+    <hr style="border-color:rgba(40,164,170,0.3); width:100%;" />
+    <div>
+      <label>Nombre del Padre / Responsable</label>
+      <input type="text" id="comp_nombre" placeholder="Nombre y apellido" />
+    </div>
+    <div>
+      <label>Teléfono / WhatsApp</label>
+      <input type="tel" id="comp_tel" placeholder="Ej. 8888-8888" />
+    </div>
+    <div>
+      <label>Correo electrónico (opcional)</label>
+      <input type="email" id="comp_email" placeholder="correo@ejemplo.com" />
+    </div>
+    <button class="btn-cta" onclick="enviarPedido()">Confirmar Pedido (Entrega en Academia)</button>
+    <p id="msg-resultado" style="font-size:0.88rem; margin:4px 0 0;"></p>
+  </aside>
+
+  <script>
+    let modo = 'jugador';
+    let equipacion = 'Casa';
+    let vista = 'espalda';
+    let numeroSeleccionado = '';
+    let carrito = [];
+    let displayCfg = { num_top_pct: 38, num_size_px: 56, nom_top_pct: 24, nom_size_px: 20 };
+
+    async function init() {
+      const res = await fetch('/api/config');
+      const data = await res.json();
+      displayCfg = data.display;
+
+      const catSelect = document.getElementById('categoria');
+      data.categorias.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.nombre;
+        opt.textContent = `${c.nombre} (${c.detalle})`;
+        catSelect.appendChild(opt);
+      });
+
+      aplicarEstilosOverlay();
+      cargarNumeros();
+      actualizarDisplay();
+    }
+
+    function aplicarEstilosOverlay() {
+      const elNum = document.getElementById('preview-numero');
+      const elNom = document.getElementById('preview-nombre');
+      elNum.style.top = displayCfg.num_top_pct + '%';
+      elNum.style.fontSize = displayCfg.num_size_px + 'px';
+      elNom.style.top = displayCfg.nom_top_pct + '%';
+      elNom.style.fontSize = displayCfg.nom_size_px + 'px';
+    }
+
+    function setModo(nuevoModo) {
+      modo = nuevoModo;
+      document.getElementById('tab-jugador').classList.toggle('active', modo === 'jugador');
+      document.getElementById('tab-padres').classList.toggle('active', modo === 'padres');
+      document.getElementById('campos-jugador').style.display = modo === 'jugador' ? 'grid' : 'none';
+      document.getElementById('campos-padres').style.display = modo === 'padres' ? 'grid' : 'none';
+      document.getElementById('equipacion-row').style.display = modo === 'jugador' ? 'flex' : 'none';
+      document.getElementById('titulo-config').textContent =
+        modo === 'jugador' ? 'Configurar Uniforme de Jugador(a)' : 'Personalizar Camiseta Padres / Afición';
+      actualizarDisplay();
+    }
+
+    function setEquipacion(eq) {
+      equipacion = eq;
+      document.getElementById('btn-casa').classList.toggle('active', eq === 'Casa');
+      document.getElementById('btn-visita').classList.toggle('active', eq === 'Visita');
+      actualizarDisplay();
+    }
+
+    function setVista(v) {
+      vista = v;
+      document.getElementById('btn-espalda').classList.toggle('active', v === 'espalda');
+      document.getElementById('btn-frente').classList.toggle('active', v === 'frente');
+      actualizarDisplay();
+    }
+
+    function actualizarTallas() {
+      const p = document.getElementById('prenda').value;
+      document.getElementById('box-talla-camiseta').style.display = p === 'Solo short' ? 'none' : 'block';
+      document.getElementById('box-talla-short').style.display = p === 'Solo camiseta' ? 'none' : 'block';
+      document.getElementById('box-dorsal-nombre').style.display = p === 'Solo short' ? 'none' : 'block';
+    }
+
+    function actualizarDisplay() {
+      const img = document.getElementById('uniforme-img');
+      const fallback = document.getElementById('fallback-svg');
+      img.style.display = 'block';
+      fallback.style.display = 'none';
+
+      const base = modo === 'padres' ? 'padres' : equipacion.toLowerCase();
+      img.src = `/static/uniformes/${base}_${vista}.png`;
+
+      const nom = modo === 'padres'
+        ? (document.getElementById('padres_nombre').value || 'FAMILIA FIGHTERS')
+        : (document.getElementById('dorsal_nombre').value || 'APELLIDO');
+
+      const num = modo === 'padres'
+        ? (document.getElementById('padres_numeros').value || '7 / 23')
+        : (numeroSeleccionado || '00');
+
+      const elNom = document.getElementById('preview-nombre');
+      const elNum = document.getElementById('preview-numero');
+
+      elNom.textContent = vista === 'espalda' ? nom : '';
+      elNum.textContent = num;
+
+      // Color de texto según uniforme
+      const esCasa = (modo === 'jugador' && equipacion === 'Casa');
+      elNum.style.color = esCasa ? '#134870' : '#f86d1a';
+      elNom.style.color = esCasa ? '#f86d1a' : '#ffffff';
+    }
+
+    function usarFallbackSVG() {
+      const img = document.getElementById('uniforme-img');
+      const fallback = document.getElementById('fallback-svg');
+      img.style.display = 'none';
+      fallback.style.display = 'block';
+      const esCasa = (modo === 'jugador' && equipacion === 'Casa');
+      const bg = esCasa ? '#ffffff' : '#134870';
+      const borde = '#28a4aa';
+      fallback.innerHTML = `
+        <svg viewBox="0 0 300 400" width="100%" height="100%">
+          <path d="M85,40 L115,40 Q150,70 185,40 L215,40 L245,110 L220,130 L220,350 L80,350 L80,130 L55,110 Z"
+                fill="${bg}" stroke="${borde}" stroke-width="6"/>
+          <text x="150" y="382" fill="#cde6f5" font-size="12" text-anchor="middle">
+            (${modo === 'padres' ? 'Diseño Padres' : equipacion} - ${vista})
+          </text>
+        </svg>`;
+    }
+
+    async function cargarNumeros() {
+      const rama = document.getElementById('rama').value;
+      const categoria = document.getElementById('categoria').value;
+      const jugador_nombre = document.getElementById('jugador_nombre').value;
+      const jugador_codigo = document.getElementById('comp_tel').value;
+
+      const params = new URLSearchParams({ rama, categoria, jugador_nombre, jugador_codigo });
+      const res = await fetch(`/api/numeros-disponibles?${params}`);
+      const data = await res.json();
+
+      const grid = document.getElementById('fiba-grid');
+      grid.innerHTML = '';
+
+      data.todos.forEach(num => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'num-btn';
+        btn.textContent = num;
+
+        if (data.bloqueados.includes(num)) {
+          btn.classList.add('blocked');
+          btn.disabled = true;
+        } else {
+          if (data.propios.includes(num)) btn.classList.add('owned');
+          if (numeroSeleccionado === num) btn.classList.add('selected');
+          btn.onclick = () => {
+            numeroSeleccionado = num;
+            cargarNumeros();
+            actualizarDisplay();
+          };
+        }
+        grid.appendChild(btn);
+      });
+    }
+
+    function agregarAlCarrito() {
+      if (modo === 'jugador') {
+        const prenda = document.getElementById('prenda').value;
+        const jugador_nombre = document.getElementById('jugador_nombre').value.trim();
+        if (!jugador_nombre) return alert('Ingresa el nombre del jugador(a).');
+        if (!numeroSeleccionado) return alert('Selecciona un dorsal FIBA disponible.');
+
+        carrito.push({
+          tipo_compra: 'jugador',
+          equipacion,
+          prenda,
+          rama: document.getElementById('rama').value,
+          categoria: document.getElementById('categoria').value,
+          jugador_nombre,
+          dorsal_numero: numeroSeleccionado,
+          dorsal_nombre: prenda === 'Solo short' ? '' : (document.getElementById('dorsal_nombre').value.trim() || jugador_nombre.split(' ').pop()),
+          talla_camiseta: prenda === 'Solo short' ? '' : document.getElementById('talla_camiseta').value,
+          talla_short: prenda === 'Solo camiseta' ? '' : document.getElementById('talla_short').value,
+          cantidad: 1
+        });
+      } else {
+        const nums = document.getElementById('padres_numeros').value.trim();
+        const nom = document.getElementById('padres_nombre').value.trim();
+        if (!nums && !nom) return alert('Ingresa al menos un nombre o número para la camiseta.');
+
+        carrito.push({
+          tipo_compra: 'padres',
+          equipacion: 'Padres',
+          prenda: 'Camiseta Padres / Afición',
+          dorsal_numero: nums,
+          dorsal_nombre: nom,
+          talla_camiseta: document.getElementById('padres_talla').value,
+          cantidad: 1
+        });
+      }
+      renderCarrito();
+    }
+
+    function renderCarrito() {
+      const list = document.getElementById('cart-list');
+      if (!carrito.length) {
+        list.innerHTML = '<p style="color:#9ec3db; font-size:0.9rem;">Tu carrito está vacío.</p>';
+        return;
+      }
+      list.innerHTML = carrito.map((it, idx) => `
+        <div class="cart-item">
+          <button class="remove-btn" onclick="carrito.splice(${idx},1); renderCarrito()">✕</button>
+          <strong>${it.equipacion} - ${it.prenda}</strong><br/>
+          ${it.tipo_compra === 'jugador'
+            ? `${it.jugador_nombre} (${it.categoria} ${it.rama})<br/>Dorsal: <b>#${it.dorsal_numero}</b> ${it.dorsal_nombre ? `(${it.dorsal_nombre})` : ''}<br/>Tallas: ${it.talla_camiseta ? 'Cam ' + it.talla_camiseta : ''} ${it.talla_short ? 'Short ' + it.talla_short : ''}`
+            : `Dorsal(es): <b>${it.dorsal_numero}</b> | Texto: ${it.dorsal_nombre}<br/>Talla: ${it.talla_camiseta}`
+          }
+        </div>
+      `).join('');
+    }
+
+    async function enviarPedido() {
+      const comprador_nombre = document.getElementById('comp_nombre').value.trim();
+      const comprador_telefono = document.getElementById('comp_tel').value.trim();
+      const comprador_email = document.getElementById('comp_email').value.trim();
+      if (!carrito.length) return alert('Agrega al menos un artículo al carrito.');
+      if (!comprador_nombre || !comprador_telefono) return alert('Completa tu nombre y teléfono.');
+
+      const res = await fetch('/api/pedidos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ comprador_nombre, comprador_telefono, comprador_email, items: carrito })
+      });
+      const data = await res.json();
+      const msg = document.getElementById('msg-resultado');
+      if (!res.ok) {
+        msg.style.color = '#ff8a8a';
+        msg.textContent = data.detail || 'Error al registrar pedido.';
+        return;
+      }
+      msg.style.color = '#7ef59b';
+      msg.textContent = `✅ Pedido ${data.codigo_pedido} registrado. Entrega coordinada en la academia.`;
+      carrito = [];
+      renderCarrito();
+      cargarNumeros();
+    }
+
+    init();
+  </script>
+</body>
+</html>
