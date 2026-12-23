@@ -47,7 +47,7 @@ with tab1:
                     st.success("Estado actualizado")
                     st.rerun()
 
-                st.json(p.items)
+                st.table
 
             for it in p.items:
                 filas_produccion.append({
