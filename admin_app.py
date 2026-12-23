@@ -1,3 +1,4 @@
+import json
 import os
 import pandas as pd
 import streamlit as st
@@ -22,6 +23,66 @@ if not st.session_state.auth:
             st.error("Contraseña incorrecta")
     st.stop()
 
+
+def _parsear_items(items):
+    if isinstance(items, str):
+        try:
+            return json.loads(items)
+        except Exception:
+            return []
+    return items or []
+
+
+def render_tabla_items_pedido(items):
+    data = _parsear_items(items)
+    if not data:
+        st.caption("Sin artículos en este pedido.")
+        return
+
+    if any(str(it.get("dorsal_numero")) == "00" for it in data):
+        st.warning("Este pedido contiene un dorsal heredado (00) registrado antes de la restricción.")
+
+    filas = []
+    for it in data:
+        tipo = it.get("tipo_compra", "jugador")
+        if tipo == "padres":
+            filas.append({
+                "Tipo": "Padres / Fans",
+                "Equipación": it.get("equipacion", "Padres"),
+                "Prenda": it.get("prenda", "Camiseta Padres / Afición"),
+                "Jugador": "-",
+                "Categoría / Rama": "-",
+                "Dorsal": it.get("dorsal_numero") or "-",
+                "Nombre Espalda": it.get("dorsal_nombre") or "-",
+                "Tallas": f"Cam: {it.get('talla_camiseta', '-')}",
+                "Cant.": it.get("cantidad", 1),
+            })
+        else:
+            tallas = []
+            if it.get("talla_camiseta"):
+                tallas.append(f"Cam {it['talla_camiseta']}")
+            if it.get("talla_short"):
+                tallas.append(f"Short {it['talla_short']}")
+
+            rama_cat = " ".join(
+                x for x in [it.get("categoria"), it.get("rama")] if x
+            ) or "-"
+
+            filas.append({
+                "Tipo": "Jugador(a)",
+                "Equipación": it.get("equipacion", "-"),
+                "Prenda": it.get("prenda", "-"),
+                "Jugador": it.get("jugador_nombre", "-"),
+                "Categoría / Rama": rama_cat,
+                "Dorsal": f"#{it.get('dorsal_numero')}" if it.get("dorsal_numero") else "-",
+                "Nombre Espalda": it.get("dorsal_nombre") or "-",
+                "Tallas": " | ".join(tallas) if tallas else "-",
+                "Cant.": it.get("cantidad", 1),
+            })
+
+    st.dataframe(pd.DataFrame(filas), use_container_width=True, hide_index=True)
+
+
 db = SessionLocal()
 st.title("🏀 Administración de Uniformes — Metrópoli Fighters")
 
@@ -33,12 +94,15 @@ with tab1:
         st.info("Aún no hay pedidos registrados.")
     else:
         filas_produccion = []
+        estados_validos = ["Recibido", "Confirmado", "En producción", "Listo en academia", "Entregado"]
         for p in pedidos:
+            estado_idx = estados_validos.index(p.estado) if p.estado in estados_validos else 0
+            items_pedido = _parsear_items(p.items)
             with st.expander(f"{p.codigo_pedido} | {p.comprador_nombre} ({p.comprador_telefono}) — Estado: {p.estado}"):
                 nuevo_estado = st.selectbox(
                     "Estado del pedido",
-                    ["Recibido", "Confirmado", "En producción", "Listo en academia", "Entregado"],
-                    index=["Recibido", "Confirmado", "En producción", "Listo en academia", "Entregado"].index(p.estado),
+                    estados_validos,
+                    index=estado_idx,
                     key=f"est_{p.id}",
                 )
                 if st.button("Guardar estado", key=f"btn_{p.id}"):
@@ -47,9 +111,9 @@ with tab1:
                     st.success("Estado actualizado")
                     st.rerun()
 
-                st.json(p.items)
+                render_tabla_items_pedido(items_pedido)
 
-            for it in p.items:
+            for it in items_pedido:
                 filas_produccion.append({
                     "Pedido": p.codigo_pedido,
                     "Estado": p.estado,
