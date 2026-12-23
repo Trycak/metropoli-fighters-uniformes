@@ -359,7 +359,7 @@
       <label>Nombre del Padre / Responsable</label>
       <input type="text" id="comp_nombre" placeholder="Nombre y apellido" />
     </div>
-   <div>
+    <div>
       <label>Teléfono / WhatsApp</label>
       <input
         type="tel"
@@ -590,13 +590,51 @@
         </div>
       `).join('');
     }
-    
+
+    function limpiarTelefono(input) {
+      input.value = input.value.replace(/\D/g, '').slice(0, 8);
+    }
+
+    function esEmailValido(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+    }
+
+    function validarEmailVisual(input) {
+      const val = input.value.trim();
+      if (!val || esEmailValido(val)) {
+        input.setCustomValidity('');
+      } else {
+        input.setCustomValidity('Ingresa un correo electrónico válido.');
+      }
+    }
+
     async function enviarPedido() {
       const comprador_nombre = document.getElementById('comp_nombre').value.trim();
-      const comprador_telefono = document.getElementById('comp_tel').value.trim();
-      const comprador_email = document.getElementById('comp_email').value.trim();
+      const telInput = document.getElementById('comp_tel');
+      const emailInput = document.getElementById('comp_email');
+
+      limpiarTelefono(telInput);
+      const comprador_telefono = telInput.value.trim();
+      const comprador_email = emailInput.value.trim();
+
+      const msg = document.getElementById('msg-resultado');
+      msg.style.color = '#ff8a8a';
+
       if (!carrito.length) return alert('Agrega al menos un artículo al carrito.');
-      if (!comprador_nombre || !comprador_telefono) return alert('Completa tu nombre y teléfono.');
+      if (!comprador_nombre) {
+        msg.textContent = 'Completa el nombre del padre o responsable.';
+        return;
+      }
+      if (!/^\d{8}$/.test(comprador_telefono)) {
+        msg.textContent = 'El teléfono debe tener exactamente 8 números.';
+        telInput.focus();
+        return;
+      }
+      if (comprador_email && !esEmailValido(comprador_email)) {
+        msg.textContent = 'El correo electrónico no tiene un formato válido.';
+        emailInput.focus();
+        return;
+      }
 
       const res = await fetch('/api/pedidos', {
         method: 'POST',
@@ -604,7 +642,6 @@
         body: JSON.stringify({ comprador_nombre, comprador_telefono, comprador_email, items: carrito })
       });
       const data = await res.json();
-      const msg = document.getElementById('msg-resultado');
       if (!res.ok) {
         msg.style.color = '#ff8a8a';
         msg.textContent = data.detail || 'Error al registrar pedido.';
