@@ -107,6 +107,7 @@
       text-align: center;
       pointer-events: none;
       text-shadow: none;
+      filter: none;
       white-space: nowrap;
     }
     .toggle-row {
@@ -500,7 +501,8 @@
       const grid = document.getElementById('fiba-grid');
       grid.innerHTML = '';
 
-      data.todos.forEach(num => {
+      const numerosVisibles = (data.todos || []).filter(num => String(num) !== '00');
+      numerosVisibles.forEach(num => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'num-btn';
