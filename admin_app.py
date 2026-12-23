@@ -47,7 +47,7 @@ with tab1:
                     st.success("Estado actualizado")
                     st.rerun()
 
-                st.table
+                render_tabla_items_pedido(pedido.items)
 
             for it in p.items:
                 filas_produccion.append({
