@@ -19,11 +19,18 @@ CATEGORIAS_ORDEN = [
 
 NOMBRES_CATEGORIAS = [c["nombre"] for c in CATEGORIAS_ORDEN]
 CATEGORIAS_CRUCE_MIXTO = {"U8", "U10", "U12"}
-NUMEROS_FIBA = ["00", "0"] + [str(i) for i in range(1, 100)]
+NUMEROS_FIBA = ["0"] + [str(i) for i in range(1, 100)]
 
 
 def _normalizar(texto: Optional[str]) -> str:
     return (texto or "").strip().lower()
+
+
+def _indice_categoria(categoria: str) -> Optional[int]:
+    try:
+        return NOMBRES_CATEGORIAS.index(categoria)
+    except ValueError:
+        return None
 
 
 def _hay_conflicto(
@@ -36,28 +43,29 @@ def _hay_conflicto(
     if cat_solicitada in CATEGORIAS_CRUCE_MIXTO and cat_existente == cat_solicitada:
         return True
 
-    # 2. Si el registro existente está en U8, U10 o U12 femenino y se pide masculino (o viceversa),
-    # además del cruce exacto arriba, aplicamos reglas propias de cada rama:
+    # 2. Reglas por rama
     if rama_solicitada == "Femenino":
-        # En femenino no se repite en ninguna categoría femenina
         if rama_existente == "Femenino":
             return True
-        # Y si la categoría solicitada es U8/U10/U12, tampoco puede coincidir con masculino de esa categoría
-        if cat_solicitada in CATEGORIAS_CRUCE_MIXTO and rama_existente == "Masculino" and cat_existente == cat_solicitada:
+        if (
+            cat_solicitada in CATEGORIAS_CRUCE_MIXTO
+            and rama_existente == "Masculino"
+            and cat_existente == cat_solicitada
+        ):
             return True
         return False
 
     if rama_solicitada == "Masculino":
-        idx_sol = NOMBRES_CATEGORIAS.index(cat_solicitada)
-        idx_ex = NOMBRES_CATEGORIAS.index(cat_existente)
+        idx_sol = _indice_categoria(cat_solicitada)
+        idx_ex = _indice_categoria(cat_existente)
+        if idx_sol is None or idx_ex is None:
+            return False
 
         if rama_existente == "Masculino":
             # Ventana de 3 categorías hacia arriba y hacia abajo para que nunca choquen al subir
             return abs(idx_sol - idx_ex) <= 3
 
         if rama_existente == "Femenino":
-            # Si la categoría existente es U8, U10 o U12 femenino, bloquea esa misma categoría en masculino
-            # y sus 3 superiores en masculino
             if cat_existente in CATEGORIAS_CRUCE_MIXTO:
                 return 0 <= (idx_sol - idx_ex) <= 3
         return False
@@ -84,9 +92,16 @@ def obtener_estado_numeros(
 
     for reg in asignados:
         es_mismo_jugador = False
-        if nom_norm and _normalizar(reg.jugador_nombre) == nom_norm and reg.rama == rama and reg.categoria == categoria:
+        misma_rama_cat = reg.rama == rama and reg.categoria == categoria
+
+        if nom_norm and _normalizar(reg.jugador_nombre) == nom_norm and misma_rama_cat:
             es_mismo_jugador = True
-        if cod_norm and reg.jugador_codigo and _normalizar(reg.jugador_codigo) == cod_norm and reg.rama == rama and reg.categoria == categoria:
+        if (
+            cod_norm
+            and reg.jugador_codigo
+            and _normalizar(reg.jugador_codigo) == cod_norm
+            and misma_rama_cat
+        ):
             es_mismo_jugador = True
 
         if es_mismo_jugador:
@@ -101,6 +116,6 @@ def obtener_estado_numeros(
 
     return {
         "todos": NUMEROS_FIBA,
-        "bloqueados": sorted(list(bloqueados)),
-        "propios": sorted(list(propios)),
+        "bloqueados": sorted(bloqueados, key=lambda x: int(x) if x.isdigit() else 999),
+        "propios": sorted(propios, key=lambda x: int(x) if x.isdigit() else 999),
     }
