@@ -264,7 +264,7 @@
         <img id="uniforme-img" src="/static/uniformes/casa_espalda.png" alt="Vista previa uniforme" onerror="usarFallbackSVG()" />
         <div id="fallback-svg" style="display:none; width:100%; height:100%;"></div>
         <div class="overlay-nombre" id="preview-nombre">APELLIDO</div>
-        <div class="overlay-numero" id="preview-numero">00</div>
+        <div class="overlay-numero" id="preview-numero">0</div>
       </div>
       <p style="text-align:center; font-size:0.82rem; color:#cde6f5; margin-bottom:0;">
         Vista previa en vivo de tu personalización
@@ -455,7 +455,7 @@
 
       const num = modo === 'padres'
         ? (document.getElementById('padres_numeros').value || '7 / 23')
-        : (numeroSeleccionado || '00');
+        : (numeroSeleccionado || '0');
 
       const elNom = document.getElementById('preview-nombre');
       const elNum = document.getElementById('preview-numero');
@@ -527,7 +527,7 @@
         const prenda = document.getElementById('prenda').value;
         const jugador_nombre = document.getElementById('jugador_nombre').value.trim();
         if (!jugador_nombre) return alert('Ingresa el nombre del jugador(a).');
-        if (!numeroSeleccionado) return alert('Selecciona un dorsal FIBA disponible.');
+        if (!numeroSeleccionado) return alert('Selecciona un dorsal disponible.');
 
         carrito.push({
           tipo_compra: 'jugador',
